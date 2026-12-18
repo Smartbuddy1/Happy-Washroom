@@ -1,0 +1,22 @@
+App name
+Happy Washroom
+
+Short description
+Monitor outlet machines, review sensor trends and export reports.
+
+Full description
+Happy Washroom helps assigned retail outlet managers check their machines from an Android phone. Sign in with the account provided by your outlet administrator.
+
+Open a machine to see its last reported water level, sensor readings and alerts. Use Analytics to compare machines over a reporting period, then save a PDF for your outlet records. Review visits and feedback to see how the outlet is being used.
+
+Scan a provisioned machine QR code or enter its machine ID to verify it before confirming the assignment. Enable notifications to receive outlet alerts on your device.
+
+If your connection drops, you can reopen previously synced views. The screen shows when the data was saved. New machine assignments and fresh readings require a connection.
+
+Reviewer instructions for the private App access field
+Enter the assigned review account credentials supplied in Play Console. This opens the review outlet. Tap Machines, select a machine and open Sensor readings. Under More, open Analytics, select a reporting period and tap the PDF icon beside Outlet footfall. Android will ask where to save the file.
+
+To inspect machine verification, tap Scan and enter the review machine ID supplied separately in Play Console. Tap Verify machine to inspect the details. Confirm assignment links that machine to the review outlet.
+
+Owner preparation before submission
+Supply a working reviewer username and password through Play Console. Assign the account to a dedicated outlet with representative records. Provide a provisioned review QR or machine ID and arrange a fresh one for repeat assignment tests. Verify access on a phone using mobile data.

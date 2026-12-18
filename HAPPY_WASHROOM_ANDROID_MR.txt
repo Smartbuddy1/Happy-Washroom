@@ -1,0 +1,176 @@
+Happy Washroom — Android अ‍ॅपची माहिती आणि launch नोंद
+अद्ययावत दिनांक १४ डिसेंबर २०२६
+
+१. अ‍ॅपची ओळख
+फोनवर दिसणारं नाव                 Happy Washroom
+मंजूर Android Application ID       com.aaryainnovtech.happywashroom
+सध्याच्या test APK चा ID           com.example.smartbuddy_ro
+आवृत्ती                            1.0.0 (build 1)
+Application ID ही Android ला अ‍ॅप ओळखण्याची कायमची खूण आहे. पुढच्या
+production updates साठी हीच ओळख आणि सुसंगत signing वापरायचे. Play वर
+पहिलं upload आणि ID ची उपलब्धता तपासणं बाकी आहे. Test APK आणि final
+APK चे ID वेगळे असल्यामुळे फोनवर दोन्ही दिसू शकतात. Final अ‍ॅपमध्ये
+RO Manager खात्याने पुन्हा sign in करावं लागेल.
+
+२. आज काय वापरता येतं?
+Live API       https://aaryainnovtech.com/p2t-backend/api/v1/
+Health check   https://aaryainnovtech.com/p2t-backend/api/health
+सध्याची APK    build/app/outputs/flutter-apk/happy-washroom-debug.apk
+हे paths SmartBuddy_Mobile/app फोल्डरपासून आहेत. ही APK Motorola वर
+बसवली असून Manager sign in स्क्रीन तपासली आहे. Wi-Fi किंवा mobile data
+वर login आणि नवीन डेटा मिळतो. PC किंवा USB debugging चालू ठेवावी लागत
+नाही. प्रत्येक tester ने स्वतःचं production RO Manager खातं वापरावं.
+१४ डिसेंबरच्या तपासणीत live database ready आणि MQTT connected मिळालं.
+रोजच्या test साठी Android Studio मध्ये Android device निवडून Run दाबा.
+PC चा local backend मुद्दाम वापरायचा असेल तेव्हाच run-local.ps1 चालवा.
+
+३. कोणती फाइल कशासाठी?
+Debug APK — निवडक testers च्या फोनवर install करण्यासाठी सध्याची प्रत.
+Signed release APK — कंपनीकडून थेट Android फोनवर देण्यासाठी अंतिम प्रत.
+Signed AAB — developer ने Google Play Console वर upload करायची फाइल.
+सध्याच्या कोडची कंपनीने सही केलेली APK आणि AAB तयार करणं बाकी आहे.
+
+४. Release करण्याआधी कोण काय करेल?
+[ ] तू / RO Manager — Motorola वर mobile data वापरून login कर. योग्य
+    outlet, मशीनची नवीन reading आणि वेळ तपास. ओळखीच्या तारखेचा PDF
+    काढून client logo, कंपनीचा logo आणि आकडे web report शी जुळव.
+[ ] Android developer — offline झाल्यावर सेव्ह केलेली वेळ दिसते का तपास.
+    नेटवर्क परतल्यावर Retry ने restart शिवाय नवीन डेटा आणला पाहिजे.
+    उशिरा आलेल्या जुन्या error ने Retry पुन्हा offline करण्याचा दोष दुरुस्त केला.
+    स्वयंचलित चाचणी पास. प्रत्यक्ष फोनवर नेटवर्क तोडून पुन्हा जोडण्याची चाचणी बाकी.
+[ ] RO Manager आणि IoT टीम — मंजूर चाचणी मशीनवर QR registration,
+    duplicate scan आणि फोन लॉक असताना खरा alert तपासा.
+[ ] Admin / IT — कंपनीकडे आधीपासून signing key आहे का तपासा. नवीन key
+    लागल्यास मालक आणि सुरक्षित backup ठरवा. Password किंवा private key
+    या TXT मध्ये, चॅटमध्ये किंवा Git मध्ये ठेवू नका.
+[ ] Developer — signing स्थानिक android/key.properties मध्ये configure
+    करा. या PC वर Windows Application Control ने Flutter release compiler
+    रोखला आहे. IT-मंजूर मशीन किंवा CI वर release APK व AAB build करा.
+    दोन्हींत मंजूर ID आणि version तपासा. APK ची सही पडताळून तीच प्रत
+    Motorola वर install करून वरच्या चाचण्या पुन्हा करा. थेट APK घेणाऱ्यांना
+    पुढे Play वरून update द्यायची असल्यास पहिल्या वितरणाआधी दोन्हींच्या
+    app-signing certificate ची जुळवणी ठरवा.
+
+५. कंपनीचं Google Play खाते
+Account type — Organization. Admin ने owner आणि कंपनीच्या ताब्यातलं
+Google Account ठरवावं. Accounts टीमने कायदेशीर नाव, नोंदणीकृत पत्ता,
+कंपनीची website, अधिकृत फोन, contact email आणि public support संपर्क द्यावेत.
+D-U-N-S हा कंपनीचा ९ अंकी ओळख क्रमांक आहे. CIN हा भारतातील नोंदणी
+पडताळणीसाठी उपयोगी आहे. Play वरील D-U-N-S रकान्यासाठी D-U-N-S लागतो.
+नंबर अजून मिळालेला नाही. अर्ज केला असल्यास reference कंपनीकडे जतन करा.
+अर्जासाठी D&B India च्या फॉर्ममध्ये Google Developer निवडा. सामान्य अर्ज
+मोफत आहे आणि Google नुसार ३० दिवसांपर्यंत लागू शकतात. Play Console ची
+एकदाची US$25 registration fee यापासून स्वतंत्र आहे.
+अर्ज      https://www.dnb.co.in/duns/get-a-duns
+नियम     https://support.google.com/googleplay/android-developer/answer/13628312
+नोंदणी   https://support.google.com/googleplay/android-developer/answer/6112435
+
+६. Play Store वर शेवटचा क्रम
+१) Admin ने कंपनी आणि अधिकृत प्रतिनिधीचं verification पूर्ण करावं.
+२) कंपनीने सार्वजनिक privacy-policy URL आणि support संपर्क मंजूर करावेत.
+३) Developer ने signed AAB internal testing मध्ये upload करावा. Play मधून
+   install झालेल्या build वर login, मशीन, PDF आणि notifications तपासावेत.
+४) Store listing, screenshots, Data safety आणि App access भरावेत. Review
+   साठी नियुक्त test account द्यावं. त्याचे credentials Console मध्ये भरावेत.
+५) तपासण्या पूर्ण झाल्यावर production review ला पाठवावं. पुढच्या upload
+   वेळी build number वाढवावा.
+
+लगेच पुढचं काम — Admin कडून signing key कोण सांभाळतो ते ठरवा आणि
+Motorola वर production खात्याची चाचणी पूर्ण करा. दोन्ही कामं D-U-N-S
+मिळण्याआधी करता येतात. तपशीलवार चाचणी नोंद PLAY_STORE_LAUNCH_MR.md मध्ये आहे.
+
+
+७. Motorola वर शेअर केलेल्या build ची तपासणी — १४ डिसेंबर २०२६
+ARM64 Android 7.0 किंवा पुढील फोनवर टीमच्या चाचणीसाठी ही फाइल पाठवा:
+build/app/outputs/flutter-apk/happy-washroom-arm64-debug.apk
+आकार 176.8 MB (168.6 MiB). जुनी ARM64 + emulator APK 215.4 MB होती.
+Motorola वर नवीन APK install करून Home, Machines, Analytics, Reports उघडले.
+प्रत्येक tester ला त्याच्या outlet चं production login आणि इंटरनेट लागतं.
+थेट शेअर केलेल्या APK चं पुढचं update पुन्हा त्याच ID व सहीने द्यावं लागतं.
+
+फोनवर मोजलेली जागा: install फोल्डर 168.7 MiB + app-private फोल्डर
+125.9 MiB, मिळून सुमारे 295 MiB. Downloads मधील APK किंवा exports वेगळे.
+ऑफलाइन snapshot मर्यादा: compression आधी एका view साठी 6 MiB,
+एकूण 12 MiB आणि जास्तीत जास्त 48 entries. ही संपूर्ण अ‍ॅपची storage मर्यादा नाही.
+डेटा: Motorola वर Machines → Analytics → Reports → Home या एका फेरीत
+Android च्या app network counters मध्ये पाठवलेला व मिळालेला डेटा 132,659 bytes.
+बॅटरी: Android च्या त्या वेळच्या charge-cycle नोंदीत अ‍ॅपचा अंदाज 1.88 mAh;
+foreground वापर सुमारे 3 मिनिटे. रोजचा किंवा दिवसभराचा दर अजून मोजलेला नाही.
+एकाच वेळी येणारे sensor events 3 सेकंदांच्या अंतराने एकत्र refresh होतात.
+अ‍ॅप मागे गेल्यावर foreground polling आणि live socket थांबतात. Notifications
+सुरू असल्यास Android साधारण 15 मिनिटांच्या नियोजनानुसार background check करतो.
+49 Flutter चाचण्या पास, analyzer स्वच्छ. लहान स्क्रीन, landscape, tablet आणि
+मोठ्या अक्षरांवरील निवडक स्क्रीन तपासल्या. पूर्ण दिवसाचा field trial बाकी आहे.
+
+८. Home आणि permissions — वापरकर्त्याने मंजूर केलेला क्रम
+Home वर प्रथम आजचे Visits आणि Feedback दाखवायचे. दोन्हीवर tap करून
+तपशील उघडावेत. त्याखाली visit trend, outlet operations आणि machine activity.
+Offline असताना आकडे ज्या दिवशी सेव्ह केले ती तारीख दाखवावी.
+
+APK install करताना WhatsApp/Files मधून installation ला Android परवानगी
+मागू शकतो. ती फाइल उघडणाऱ्या अ‍ॅपसाठी असते. Happy Washroom वर sign in
+किंवा Home पाहण्यासाठी camera, location, contacts किंवा सर्व फाइल्सचा access
+द्यावा लागत नाही. QR scan करताना camera वापरतो. Camera नाकारल्यास machine
+ID किंवा निवडक QR image वापरा. Android 13+ वर notifications सुरू करताना
+alerts साठी परवानगी मागितली जाते. PDF/CSV save करताना जागा स्वतः निवडा.
+
+अ‍ॅप पुन्हा समोर आणल्यावर उघडलेल्या Home स्क्रीनवर saved data किंवा तात्पुरता
+network error असेल तर ती पुन्हा server तपासते. Offline वापरताना Retry देखील
+उपलब्ध आहे. Secure connection अयशस्वी झाल्यास device time तपासण्याची
+सूचना दिसते. या build च्या ५१ Flutter चाचण्या पास झाल्या.
+
+९. PhonePe Appstore (पूर्वीचे Indus Appstore) वर प्रकाशन
+१) Admin ने कंपनीचा email, अधिकृत display name, संपर्क क्रमांक, कंपनीचा PAN
+   आणि CIN किंवा GST कागद तयार ठेवावेत. भारतीय कंपनीसाठी CIN चा पर्याय
+   उपलब्ध आहे. खात्याला लागू असलेली अंतिम KYC यादी Console मध्ये पाहावी.
+२) https://developer.phonepeappstore.com/signup वर कंपनीचं account तयार करून
+   email आणि मागितलेली mobile verification पूर्ण करा. Manage Profile मध्ये
+   Document Verification पूर्ण करा.
+३) Developer ने com.aaryainnovtech.happywashroom या मंजूर ID ची कंपनीच्या
+   key ने signed release APK तयार करावी. Motorola वर त्याच APK मधून login,
+   visits, feedback, PDF आणि offline ते online तपासा. सध्याची debug APK testing साठी आहे.
+४) Dashboard मधून List New App > Upload File Directly निवडा.
+५) Happy Washroom नाव, वर्णन, category, icon, २–८ screenshots, support email
+   आणि login शिवाय उघडणारी privacy policy द्या. Screenshots साठी test outlet वापरा.
+६) Upload Application मध्ये release APK आणि reviewer साठी वेगळं RO Manager
+   test account द्या. Home, Machines आणि Reports उघडण्याच्या सूचना जोडा.
+७) Submit App नंतर My Apps मध्ये status पाहा. Review साधारण २४–७२ तास.
+   अधिकृत मार्गदर्शकानुसार पहिलं वर्ष मोफत, नंतर वार्षिक शुल्क लागू होतं.
+   शुल्क व verification च्या चालू अटी Console मध्ये तपासा.
+प्रकाशन मार्गदर्शक: https://developer.phonepeappstore.com/docs/how-to-publish-app-on-phonepeappstore
+कंपनी KYC: https://docstore.indusappstore.com/public/external/developerdashboard-static/DeveloperOnboardingKitv5.pdf
+
+१०. Signing आणि पहिल्या PhonePe release ची सध्याची स्थिती
+IT owner तुम्हीच आहात. Happy Washroom साठी पहिल्या प्रकाशनाची release signing
+key या Windows खात्यात तयार केली आहे. प्रत्येक update साठी हीच key वापरा.
+फोल्डर: %LOCALAPPDATA%\HappyWashroom\Signing
+त्यात key आणि तिचा password असलेली configuration आहे. हा पूर्ण फोल्डर
+स्वतःच्या encrypted offline backup मध्ये जतन करा. Chat, Git किंवा email वर पाठवू नका.
+Project configuration: android/key.properties (Git मधून वगळलेली फाइल).
+सार्वजनिक signing certificate SHA-256:
+5EADF20C100D63AD5740733D8A883CF1424876609C16F05FE226419D24F1EAF3
+
+Final ARM64 signed APK तयार झाली. Icon font पूर्ण ठेवून release compilation यशस्वी.
+फाइल: build/app/outputs/flutter-apk/happy-washroom-indus-release.apk
+APK SHA-256: EC791CBC9667C8CD8D372FF3989FEC74FF661C57E6A43FE39C9A07A13CBD773C
+Certificate, release package ID आणि debug flag पडताळले आहेत.
+Privacy URL: https://aaryainnovtech.com/p2t/privacy-policy
+पुढचा build: .\build-indus.ps1 -PrivacyUrl https://aaryainnovtech.com/p2t/privacy-policy
+पुढील क्रम: signing फोल्डरचा encrypted offline backup, Motorola वर हीच APK
+install करणे, login/visits/feedback/PDF/reconnect चाचणी, मग PhonePe Console
+मध्ये reviewer test account व listing सह Upload File Directly आणि Submit App.
+ही नोंद आधीच्या ‘signed APK बाकी’ या स्थितीची जागा घेते.
+
+Motorola release चाचणी: अधिकृत package ID च्या signed APK मध्ये sign in
+झाल्यानंतर Home वर Visits today आणि Feedback today दिसले. Machines स्क्रीनवर
+६ machines दिसल्या. Downloads मध्ये तयार केलेला १ पानाचा inventory PDF उघडून
+Sanjivani Petroleum हे outlet नाव आणि Machines 6 ही संख्या पडताळली.
+
+१७ डिसेंबर २०२६ — submission नंतरची तपासणी
+१४ डिसेंबरच्या PhonePe dashboard screenshot मध्ये Happy Washroom 1.0.0 In Review होते.
+आज authenticated dashboard status वा सार्वजनिक listing ची पुष्टी झालेली नाही.
+Release APK चा SHA-256 submission साठी जतन केलेल्या मूल्याशी जुळला.
+Production health ने database ready आणि MQTT connected दिले.
+स्थानिक signing key उपलब्ध. C: व D: एकाच physical disk वर आहेत.
+वेगळ्या encrypted माध्यमावरील backup ची पडताळणी बाकी. चाचणीसाठी Motorola
+आज ADB वर दिसला नाही. Physical reconnect, lock-screen alert आणि QR तपासणी बाकी.
