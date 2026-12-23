@@ -1,11 +1,19 @@
 Happy Washroom — Android अ‍ॅपची माहिती आणि launch नोंद
-अद्ययावत दिनांक १४ डिसेंबर २०२६
+अद्ययावत दिनांक २३ डिसेंबर २०२६
+
+Google Play साठी तयार केलेली स्थानिक आवृत्ती 1.0.1 (version code 2).
+फाइल Happy-Washroom-1.0.1-v2-Play.aab. ही आवृत्ती Play वर अपलोड केलेली नाही.
+Privacy Policy, Data safety आणि App access यांची २३ डिसेंबरची नोंद
+PLAY_STORE_LAUNCH_MR.md मध्ये आहे. खालील जुन्या नोंदी त्यांच्या तारखेच्या आहेत.
+PhonePe च्या पहिल्या submission ची नोंद आणि Play AAB चे certificate जुळले.
+खाली 1.0.0 साठी दिलेल्या जुन्या APK path वर आता 1.0.1 आहे.
+PhonePe वरून install केलेली प्रत तपासण्यासाठी check-store-apk.ps1 वापरा.
 
 १. अ‍ॅपची ओळख
 फोनवर दिसणारं नाव                 Happy Washroom
 मंजूर Android Application ID       com.aaryainnovtech.happywashroom
 सध्याच्या test APK चा ID           com.example.smartbuddy_ro
-आवृत्ती                            1.0.0 (build 1)
+मागील PhonePe आवृत्ती              1.0.0 (build 1)
 Application ID ही Android ला अ‍ॅप ओळखण्याची कायमची खूण आहे. पुढच्या
 production updates साठी हीच ओळख आणि सुसंगत signing वापरायचे. Play वर
 पहिलं upload आणि ID ची उपलब्धता तपासणं बाकी आहे. Test APK आणि final
@@ -174,3 +182,29 @@ Production health ने database ready आणि MQTT connected दिले.
 स्थानिक signing key उपलब्ध. C: व D: एकाच physical disk वर आहेत.
 वेगळ्या encrypted माध्यमावरील backup ची पडताळणी बाकी. चाचणीसाठी Motorola
 आज ADB वर दिसला नाही. Physical reconnect, lock-screen alert आणि QR तपासणी बाकी.
+
+२१ डिसेंबर २०२६ — Android alert notifications
+
+Firebase शिवाय अ‍ॅप उघडे असताना socket आणि नियोजित तपासणी वापरली जाते.
+स्क्रीन बंद असताना Android ही तपासणी उशिरा करू शकतो. दोन तपासण्यांदरम्यान
+सुरू होऊन संपलेला गंभीर alert पुढच्या यशस्वी तपासणीत “already resolved”
+म्हणून येतो. त्यावर टॅप केल्यास Alert history उघडते.
+
+फोनवर push सुरू करण्यासाठी
+१. कंपनीच्या Google खात्याने https://console.firebase.google.com वर प्रकल्प तयार करा.
+२. Android app म्हणून com.aaryainnovtech.happywashroom नोंदवा आणि त्याची
+   google-services.json ही फाइल android/app/src/release/ मध्ये ठेवा.
+   Emulator साठी त्याच प्रकल्पात com.example.smartbuddy_ro वेगळा नोंदवून
+   त्याची फाइल android/app/src/debug/ मध्ये ठेवा. फाइल Git मध्ये टाकू नका.
+३. त्याच प्रकल्पात Cloud Messaging API उपलब्ध असल्याची खात्री करा.
+   सर्व्हरवर Firebase Admin साठी Application Default Credentials आणि संदेश
+   पाठवण्याची परवानगी द्या. GOOGLE_APPLICATION_CREDENTIALS वापरत असल्यास
+   तो सर्व्हरवरील सुरक्षित फाइलचा path असावा. ही फाइल APK किंवा Git मध्ये ठेवू नका.
+४. नवीन backend deploy करून त्यात FCM_ENABLED=true सेट करा आणि सेवा पुन्हा
+   सुरू करा. बदललेली Android build तयार करून आधी फक्त टेस्ट फोनवर बसवा.
+५. RO Manager म्हणून More → Notifications → Device notifications सुरू करा.
+   स्क्रीन बंद ठेवून स्वतंत्र टेस्ट मशीनवर गंभीर alert पाठवा. सूचना येण्याची वेळ,
+   एकाच alert ची पुनरावृत्ती, sign out आणि दुसऱ्या outlet ची गोपनीयता तपासा.
+   Firebase आणि मोबाइल नेटवर्कमुळे delivery ची ठरावीक वेळ हमीने सांगता येत नाही.
+६. प्रकाशनापूर्वी installation ID चा वापर आणि Firebase संबंधी माहिती privacy
+   policy व store disclosure मध्ये तपासा. विद्यमान store आवृत्ती स्वतः अपडेट होत नाही.

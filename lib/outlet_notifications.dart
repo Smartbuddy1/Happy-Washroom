@@ -1,14 +1,20 @@
 import 'user_message.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_installations/firebase_app_installations.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'ro_session.dart';
+
+part 'outlet_push.dart';
 
 @pragma('vm:entry-point')
 void outletWorker() {
@@ -36,14 +42,20 @@ void outletWorker() {
 class OutletNotifications {
   static final plugin = FlutterLocalNotificationsPlugin();
   static final opened = ValueNotifier<String?>(null);
+  static const historyPrefix = 'history:';
   static const channel = 'outlet_events_v1';
   static Future<Database>? _database;
   static Future<Database> get db => _database ??= openDatabase(
     'outlet_alerts.db',
-    version: 1,
+    version: 2,
+    onUpgrade: (db, oldVersion, _) async {
+      if (oldVersion < 2) {
+        await db.execute('ALTER TABLE prefs ADD COLUMN last_alert_id INTEGER');
+      }
+    },
     onCreate: (db, _) async {
       await db.execute(
-        'CREATE TABLE prefs (scope TEXT PRIMARY KEY, enabled INTEGER NOT NULL, urgent INTEGER NOT NULL DEFAULT 0, checked TEXT)',
+        'CREATE TABLE prefs (scope TEXT PRIMARY KEY, enabled INTEGER NOT NULL, urgent INTEGER NOT NULL DEFAULT 0, checked TEXT, last_alert_id INTEGER)',
       );
       await db.execute(
         'CREATE TABLE seen (scope TEXT NOT NULL, event TEXT NOT NULL, PRIMARY KEY(scope,event))',
@@ -71,6 +83,7 @@ class OutletNotifications {
       opened.value = launch?.notificationResponse?.payload;
     }
     await Workmanager().initialize(outletWorker);
+    await OutletPush.init();
   }
 
   static Future<Map<String, Object?>> settings(String scope) async =>
@@ -142,6 +155,7 @@ class OutletNotifications {
   }
 
   static Future<void> disable(String scope) async {
+    OutletPush.detach(scope);
     final database = await db;
     await database.transaction((tx) async {
       await tx.delete('prefs', where: 'scope=?', whereArgs: [scope]);
@@ -150,6 +164,7 @@ class OutletNotifications {
     await Workmanager().cancelByUniqueName(_taskName(scope));
     await plugin.cancel(id: 1, tag: scope);
     await plugin.cancel(id: 2, tag: scope);
+    await plugin.cancel(id: 3, tag: scope);
   }
 
   static Future<void> setUrgent(String scope, bool value) async {
@@ -190,12 +205,13 @@ class OutletNotifications {
     String title,
     String text, {
     bool test = false,
+    bool history = false,
   }) async {
     await plugin.show(
-      id: test ? 2 : 1,
+      id: test ? 2 : (history ? 3 : 1),
       title: title,
       body: text,
-      payload: scope,
+      payload: history ? '$historyPrefix$scope' : scope,
       notificationDetails: NotificationDetails(
         iOS: const DarwinNotificationDetails(),
         android: AndroidNotificationDetails(
@@ -217,10 +233,46 @@ class OutletNotifications {
     'Tap to open your notification centre.',
     test: true,
   );
-  static Future<void> check(RoSession session, {List<dynamic>? fresh}) async {
+  // The API returns both open and closed events. Keep an outlet-specific
+  // cursor so a short critical incident between checks is still reported.
+  static ({int cursor, List<Map> missed}) catchUp(
+    Iterable<Map> alerts, {
+    required int? cursor,
+    required DateTime? checked,
+    required Set<Object?> seen,
+  }) {
+    var high = cursor ?? 0;
+    final missed = <Map>[];
+    for (final alert in alerts) {
+      final id = int.tryParse('${alert['id']}');
+      if (id == null) continue;
+      if (id > high) high = id;
+      if (checked == null ||
+          alert['status']?.toString().toLowerCase() != 'resolved' ||
+          !critical(alert) ||
+          seen.contains(eventKey(alert))) {
+        continue;
+      }
+      // On upgrade, use the previous successful check once to avoid
+      // replaying the outlet's entire alert history.
+      final newer = cursor != null
+          ? id > cursor
+          : DateTime.tryParse('${alert['timestamp']}')?.isAfter(checked) ==
+                true;
+      if (newer) missed.add(alert);
+    }
+    return (cursor: high, missed: missed);
+  }
+
+  static Future<void> check(
+    RoSession session, {
+    List<dynamic>? fresh,
+    DateTime? requestedAt,
+  }) async {
+    if (session.user == null || session.accessToken == null) return;
     final owner = session.scope;
     if ((await settings(owner))['enabled'] != 1 || !await permitted()) return;
-    final started = DateTime.now();
+    final started = requestedAt ?? DateTime.now();
     final result = fresh == null
         ? await session.readView('alerts')
         : (data: fresh, savedAt: null);
@@ -229,8 +281,9 @@ class OutletNotifications {
         session.scope != owner) {
       return;
     }
+    final alerts = (result.data as List).whereType<Map>();
     final events = {
-      for (final r in (result.data as List).whereType<Map>())
+      for (final r in alerts)
         if (r['status']?.toString().toLowerCase() != 'resolved') eventKey(r): r,
     };
     await (await db).transaction((tx) async {
@@ -252,13 +305,32 @@ class OutletNotifications {
         whereArgs: [owner],
       )).map((r) => r['event']).toSet();
       final added = events.entries.where((e) => !seen.contains(e.key)).toList();
+      final history = catchUp(
+        alerts,
+        cursor: pref!['last_alert_id'] as int?,
+        checked: DateTime.tryParse(pref['checked']?.toString() ?? ''),
+        seen: seen,
+      );
+      if (history.missed.isNotEmpty) {
+        final first = history.missed.first;
+        await _show(
+          owner,
+          history.missed.length == 1
+              ? 'Critical alert · already resolved'
+              : '${history.missed.length} critical alerts · already resolved',
+          '${first['machine_name'] ?? first['machineName'] ?? 'Outlet'} · ${first['message'] ?? 'View alert history'}',
+          history: true,
+        );
+      }
+      if (seen.isNotEmpty && events.isEmpty) {
+        await plugin.cancel(id: 1, tag: owner);
+      }
       final eligible = added
           .where(
-            (e) =>
-                shouldNotify(e.value, seen, urgentOnly: pref!['urgent'] == 1),
+            (e) => shouldNotify(e.value, seen, urgentOnly: pref['urgent'] == 1),
           )
           .toList();
-      if (pref!['checked'] != null && eligible.isNotEmpty) {
+      if (pref['checked'] != null && eligible.isNotEmpty) {
         final r = eligible.first.value;
         await _show(
           owner,
@@ -282,7 +354,10 @@ class OutletNotifications {
       }
       batch.update(
         'prefs',
-        {'checked': DateTime.now().toUtc().toIso8601String()},
+        {
+          'checked': started.toUtc().toIso8601String(),
+          'last_alert_id': history.cursor,
+        },
         where: 'scope=?',
         whereArgs: [owner],
       );

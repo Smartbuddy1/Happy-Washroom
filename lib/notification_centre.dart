@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'user_message.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'outlet_notifications.dart';
@@ -25,16 +28,26 @@ class _Centre extends State<NotificationCentre> with WidgetsBindingObserver {
   late List<Map> alerts = widget.alerts;
   Future<void> checkNow() async {
     widget.session.retryConnection();
+    final started = DateTime.now();
     final r = await widget.session.readView('alerts');
     alerts = (r.data as List).cast<Map>();
-    if (r.savedAt != null) throw const UserMessage('Offline · showing saved alerts.');
-    await OutletNotifications.check(widget.session, fresh: alerts);
+    if (r.savedAt != null) {
+      throw const UserMessage('Offline · showing saved alerts.');
+    }
+    await OutletNotifications.check(
+      widget.session,
+      fresh: alerts,
+      requestedAt: started,
+    );
   }
 
   @override
   void didUpdateWidget(NotificationCentre old) {
     super.didUpdateWidget(old);
-    if (old.alerts != widget.alerts) alerts = widget.alerts;
+    if (old.alerts != widget.alerts) {
+      alerts = widget.alerts;
+      if (!busy) run(() async {});
+    }
   }
 
   bool busy = true, allowed = false;
@@ -93,18 +106,22 @@ class _Centre extends State<NotificationCentre> with WidgetsBindingObserver {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Device notifications'),
-                subtitle: Text('Receive alerts from your outlet while signed in'),
+                subtitle: Text(
+                  'Receive alerts from your outlet while signed in',
+                ),
                 value: enabled,
                 onChanged: busy
                     ? null
                     : (v) => run(() async {
                         if (v) {
                           await OutletNotifications.enable(widget.session);
-                          await OutletNotifications.check(widget.session);
+                          await checkNow();
+                          unawaited(OutletPush.sync(widget.session));
                         } else {
                           await OutletNotifications.disable(
                             widget.session.scope,
                           );
+                          unawaited(OutletPush.unregister(widget.session));
                         }
                       }),
               ),
@@ -115,12 +132,13 @@ class _Centre extends State<NotificationCentre> with WidgetsBindingObserver {
                   value: prefs['urgent'] == 1,
                   onChanged: busy
                       ? null
-                      : (v) => run(
-                          () => OutletNotifications.setUrgent(
+                      : (v) => run(() async {
+                          await OutletNotifications.setUrgent(
                             widget.session.scope,
                             v,
-                          ),
-                        ),
+                          );
+                          unawaited(OutletPush.sync(widget.session));
+                        }),
                 ),
                 if (!allowed)
                   const Text(

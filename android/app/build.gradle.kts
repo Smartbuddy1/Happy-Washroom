@@ -6,6 +6,19 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Debug and release use different application IDs. Each may opt into FCM
+// independently. Builds without a matching configuration keep local alerts.
+val pushVariants = listOf("debug", "profile", "release").filter {
+    file("src/$it/google-services.json").isFile
+}
+if (pushVariants.isNotEmpty()) {
+    apply(plugin = "com.google.gms.google-services")
+    tasks.matching { it.name.startsWith("process") && it.name.endsWith("GoogleServices") }
+        .configureEach {
+            enabled = pushVariants.any { name.equals("process${it}GoogleServices", ignoreCase = true) }
+        }
+}
+
 val releaseKeys = Properties()
 val keyFile = rootProject.file("key.properties")
 if (keyFile.isFile) keyFile.inputStream().use { releaseKeys.load(it) }

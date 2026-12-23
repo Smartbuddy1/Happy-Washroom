@@ -169,16 +169,65 @@ const resources = <String, List<String>>{
 
 class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   Timer? _poll;
-  bool _checking = false;
+  Timer? _alertDebounce;
+  StreamSubscription<void>? _push;
+  bool _checking = false, _checkAgain = false;
+  bool get alertView =>
+      const ['notices', 'alerts', 'logs', 'alert'].contains(route.page);
+
+  void scheduleAlerts([dynamic _]) {
+    if (!mounted || _poll == null) return;
+    _alertDebounce ??= Timer(const Duration(milliseconds: 500), () {
+      _alertDebounce = null;
+      checkAlerts();
+    });
+  }
+
   Future<void> checkAlerts() async {
-    if (_checking || !mounted || widget.session.user == null) return;
+    if (!mounted || widget.session.user == null || _poll == null) return;
+    if (_checking) {
+      _checkAgain = true;
+      return;
+    }
     _checking = true;
     try {
-      await OutletNotifications.check(widget.session);
+      final session = widget.session;
+      if (!alertView && route.page != 'home') {
+        await OutletNotifications.check(session);
+        return;
+      }
+      final previous = data;
+      final started = DateTime.now();
+      final snapshot = await session.readView('alerts');
+      if (snapshot.savedAt != null || session.user == null) return;
+      final fresh = snapshot.data as List;
+      try {
+        await OutletNotifications.check(
+          session,
+          fresh: fresh,
+          requestedAt: started,
+        );
+      } finally {
+        // The on-screen list is independent of Android notification permission.
+        final current = await previous;
+        if (mounted && identical(data, previous) && _poll != null) {
+          setState(() {
+            data = current['_savedAt'] != null
+                ? fetch(route)
+                : Future.value({...current, 'alerts': fresh});
+          });
+        }
+      }
+    } on FlutterError {
+      rethrow;
     } catch (e) {
       debugPrint('Alert check deferred: ${e.runtimeType}');
     } finally {
       _checking = false;
+      if (_checkAgain) {
+        _checkAgain = false;
+        scheduleAlerts();
+      }
     }
   }
 
@@ -186,11 +235,18 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final owner = OutletNotifications.opened.value;
     if (owner == null || !mounted) return;
     OutletNotifications.opened.value = null;
-    if (owner != widget.session.scope) return;
-    if (route.page == 'notices') {
+    final history = owner.startsWith(OutletNotifications.historyPrefix);
+    if ((history
+            ? owner.substring(OutletNotifications.historyPrefix.length)
+            : owner) !=
+        widget.session.scope) {
+      return;
+    }
+    final destination = history ? 'logs' : 'notices';
+    if (route.page == destination) {
       refresh();
     } else {
-      go('notices');
+      go(destination);
     }
   }
 
@@ -235,7 +291,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   }
 
   void updateLive() {
-    if (!liveView) {
+    if (!liveView && !alertView && route.page != 'home') {
       stopLive();
       return;
     }
@@ -260,6 +316,10 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     liveSocket = socket;
     socket.on('new_reading', scheduleLive);
     socket.on('live_data_update', scheduleLive);
+    socket.on('new_alert', scheduleAlerts);
+    socket.on('alert_resolved', scheduleAlerts);
+    socket.on('alerts_changed', scheduleAlerts);
+    socket.onReconnect(scheduleAlerts);
     socket.onConnect(scheduleLive);
     bool renewing = false;
     Future<void> renew(dynamic _) async {
@@ -286,6 +346,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     updateLive();
     _poll?.cancel();
     _poll = Timer.periodic(const Duration(minutes: 1), (_) => checkAlerts());
+    unawaited(OutletPush.sync(widget.session));
     checkAlerts();
   }
 
@@ -297,6 +358,9 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     } else {
       stopLive();
       _poll?.cancel();
+      _poll = null;
+      _alertDebounce?.cancel();
+      _alertDebounce = null;
     }
   }
 
@@ -321,6 +385,8 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     OutletNotifications.opened.removeListener(openedNotification);
     stopLive();
     _poll?.cancel();
+    _alertDebounce?.cancel();
+    unawaited(_push?.cancel());
     super.dispose();
   }
 
@@ -335,6 +401,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     super.initState();
     history.add((page: 'home', item: {}));
     data = fetch(route);
+    _push = OutletPush.messages.listen((_) => scheduleAlerts());
     WidgetsBinding.instance.addObserver(this);
     OutletNotifications.opened.addListener(openedNotification);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -582,7 +649,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
                     : 720,
               ),
               child: FutureBuilder(
-                key: ObjectKey(data),
+                key: ObjectKey(page == 'notices' ? route.item : data),
                 future: data,
                 builder: (c, s) {
                   if (s.hasError) {

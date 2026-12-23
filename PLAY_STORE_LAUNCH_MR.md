@@ -1,5 +1,108 @@
 # Happy Washroom पहिल्यांदा Google Play वर कसं आणायचं
 
+## २३ डिसेंबर २०२६ · आधी हे वाचा
+
+ही कंपनीच्या वापरासाठीची तयारी आहे. खालील जुने अहवाल त्या वेळच्या आवृत्तीचे आहेत. **Play Console वर अजून submission केलेले नाही.** ही फाइल आणि reviewer ची माहिती सार्वजनिक description मध्ये टाकू नका.
+
+### PC वर काय तपासलं
+
+- **Android 1.0.1 (2)** च्या signed AAB मधील सर्व 354 फाइल्सची सही मूळ PhonePe submission च्या नोंदवलेल्या certificate शी जुळली. ARM64 आणि x86-64 दोन्ही आवृत्त्यांमध्ये कंपनीचे HTTPS API व privacy URL आहेत. AAB पासून तयार केलेल्या, स्थानिक test key ने sign केलेल्या universal APK मध्येही x86-64 libraries, DEX आणि Flutter assets जुळले. Android 37 emulator वर ही APK उघडून sign-in आणि privacy button तपासले. Button ने Chrome उघडलं. Chrome च्या पहिल्या वापराची स्क्रीन आल्यामुळे फोनवरील प्रत्यक्ष public page अजून तपासायचं आहे.
+- **स्थानिक debug app** मध्ये तात्पुरते Training Outlet वापरून login, Home, Machine detail, readings, manual ID ने assignment, नेटवर्क बंद असताना saved data, परत जोडल्यानंतर एकाच Retry ने refresh, notifications नाकारणे व सुरू करणे, test notification आणि logout नंतर पुन्हा sign-in तपासले. सात दिवसांच्या PDF मध्ये 14 visits, दोन पानांवर graphs, कंपनीचा लोगो व चाचणीचा SAMPLE RO लोगो तपासला. नमुना हा store screenshot किंवा ग्राहकाचा report म्हणून वापरू नका.
+- **Backend** मध्ये जुने session बदलले किंवा online logout झाले की त्यांची push registration हटते. उशिरा आलेला जुना logout नवीन session हटवत नाही. कालबाह्य session ला नवीन push जात नाही. Training Outlet मधील नोंदींनी नऊ reporting API चे व्यावसायिक निकाल बदलले नाहीत. Training machines साठी सार्वजनिक feedback, प्रत्यक्ष hardware setup आणि MQTT ingestion बंद केले आहेत. Admin ला प्रशिक्षणाची संस्था आणि outlet स्वतंत्रपणे व्यवस्थापित करता येतात.
+- **चाचणीची मर्यादा** या तपासण्या PC वर झाल्या. Live service, Play Console, GitHub आणि billing बदललेले नाहीत. तात्पुरते खाते व emulator चा चाचणीचा डेटा बंद करताना काढला. प्रत्यक्ष फोनवर live server सह अजून तपासायचे आहे.
+
+### आता पुढील क्रम
+
+1. Aarya Innovtech Pvt Ltd चा D‑U‑N‑S आणि Google Play चे Organization verification पूर्ण करा. नाव व नोंदणीकृत पत्ता कंपनीच्या कागदपत्रांशी जुळवा. [Google ची खाते यादी](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en)
+2. पहिल्या upload आधी PhonePe वरून प्रत्यक्ष मिळालेल्या APK चे signing certificate तपासा. दोन्ही स्टोअरमध्ये एकमेकांच्या आवृत्तीवर update हवे असल्यास Google Play App Signing च्या पहिल्या सेटअपमध्ये त्याच app signing key चा सुरक्षित import निवडा. फक्त AAB च्या upload certificate वरून हा निर्णय घेऊ नका. Keystore किंवा password चॅटमध्ये पाठवू नका. [Android signing](https://developer.android.com/studio/publish/app-signing)
+3. **Testing → Internal testing** मध्ये `Happy-Washroom-1.0.1-v2-Play.aab` वापरा. Package `com.aaryainnovtech.happywashroom`, version `1.0.1`, code `2`. हा code आधी वापरलेला नाही हे Console मध्ये तपासा. Store listing साठी `play-listing.txt`, icon, feature graphic आणि मंजूर screenshots वापरा.
+4. खालील policy व reviewer व्यवस्था सध्या स्थानिक आहेत. बदल तपासून deployment झाल्यावरच public URL व reviewer login चाचणी पूर्ण करा. Play testing मधून install झालेली आवृत्ती मोबाइल डेटावर तपासा. पहिल्या production review पूर्वी App content भरून **Publishing overview** पुन्हा तपासा.
+
+### PhonePe वरून मिळालेली प्रत कशी पडताळायची
+
+PhonePe वरून Happy Washroom install केलेला एकच फोन USB debugging ने जोडा. त्या फोनवर sideload केलेली test APK असेल तर या चाचणीत store ची सही सिद्ध होत नाही. चालू installation काढू नका. त्याऐवजी दुसऱ्या फोनवर store मधून install करू शकता.
+
+```powershell
+Set-Location "$HOME\Desktop\OMC\SmartBuddy_Mobile\app"
+.\check-store-apk.ps1
+```
+
+Script फक्त app package वाचते. फोनमधला login, डेटा किंवा installation बदलत नाही. Installer, version आणि PASS तपासा. वेगळी सही दिसल्यास Play App Signing निवडण्याआधी थांबा. Play च्या अंतिम app signing certificate ची तुलना करा. Google कडील upload key नंतर वेगळी असू शकते.
+
+### PC वर reviewer चाचणी पुन्हा कशी चालवायची
+
+यासाठी चालू Android emulator किंवा USB debugging चा अधिकृत फोन, Node dependencies, Python, PostgreSQL चे command-line tools व Flutter लागतात. **Local चाचणीसाठी release AAB वापरू नका.** खालील पद्धत स्वतंत्र debug app चालवते.
+
+1. पहिल्या PowerShell मध्ये या दोन ओळी चालवा.
+
+```powershell
+Set-Location "$HOME\Desktop\OMC\Pump_IOT_Backend"
+python .\test\stack.py --review-local
+```
+
+2. फक्त या चाचणीपुरता वेगळा १६ ते ७२ इंग्रजी अक्षरे, अंक किंवा चिन्हांचा password द्या. Space टाकू नका. टाइप करताना काही दिसणार नाही. स्क्रीनवर Username आणि Scan साठी Machine ID दिसेल. हे window सुरू ठेवा. Port 5000 आधीच वापरात असेल तर ती सेवा बंद करण्याआधी कोणाची आहे हे तपासा.
+3. दुसऱ्या PowerShell मध्ये पुढील ओळी चालवा.
+
+```powershell
+Set-Location "$HOME\Desktop\OMC\SmartBuddy_Mobile\app"
+.\run-local.ps1
+```
+
+4. `hw_play_review` आणि आताच निवडलेला password वापरा. **Training Outlet** मध्ये सात नोंदींचं उदाहरण आहे. ऐतिहासिक readings आहेत, त्यामुळे मशीन offline दिसू शकते. Scan करताना पहिल्या window मधला ID वापरा. Wi-Fi चे दोन्ही रकाने रिकामे ठेवा. MQTT व push बंद असणे या चाचणीत अपेक्षित आहे.
+5. चाचणी संपल्यावर debug app मधून Sign out करा. पहिल्या window मध्ये Enter दाबल्यावर तात्पुरता server आणि database काढले जातात. पुढच्या वेळी नवीन ID मिळेल. हे खाते Play Console किंवा live app मध्ये वापरता येत नाही.
+
+ही पद्धत कोणत्याही customer च्या database मध्ये नोंद घालत नाही. प्रत्यक्ष server साठी सर्व backend बदल आणि training_prefix migration एकत्र लागू केल्यानंतरच reviewer खाते तयार करायचे आहे. नवीन schema सह मागील ग्राहकांचा login, reports आणि मशीन चाचणी pass झाल्यावरच कंपनीच्या मंजूर database वर operator ने `tools/prepare_play_review.js` वापरावे. आधी `--check` वापरून स्थिती तपासा. `--create` ला database नाव आणि खाजगी standard input वर नवीन password लागतो. तो shell history, file, Git किंवा चॅटमध्ये लिहू नका. आधीचे review account असल्यास script त्याचा password बदलत नाही. प्रत्येक नवीन review आधी उपलब्ध training machine ID आणि account तपासा. नमुना नोंदी तयार केलेल्या तारखेच्या असतात. नवीन चाचणीसाठी योग्य reporting period वापरा.
+
+### Privacy Policy आणि विनंत्या
+
+- Play Console मधील सार्वजनिक URL `https://aaryainnovtech.com/p2t/privacy-policy` आहे. प्रकाशनानंतर incognito मध्ये **Happy Washroom Privacy Policy**, तारीख, संपर्क आणि deletion link तपासा. Sign-in → Policies & contact मधूनही उघडा. जुनी SmartBuddy-only policy दिसत असेल तर नवीन मजकूर अजून live नाही.
+- डेटा दुरुस्ती किंवा हटवण्यासाठी `https://aaryainnovtech.com/p2t/privacy-policy#privacy-requests` वापरा. ईमेल `it@aaryainnovtech.com` आहे. कंपनीने हा पत्ता मंजूर केला आहे. सार्वजनिक आवृत्तीची व inbox ची चाचणी झाल्यावरच Console मध्ये विनंतीची सुविधा उपलब्ध असल्याचे सांगा.
+- विनंती आल्यास संबंधित व्यक्ती व outlet पडताळा. Password किंवा OTP मागू नका. विनंतीत कोणती माहिती आहे ते नोंदवा. अधिकृत प्रशासकासोबत वैयक्तिक माहिती, संबंधित account, session आणि notification registration काढा किंवा दुरुस्त करा. संपूर्ण ग्राहक outlet हटवू नका. केवळ login बंद करणे म्हणजे खाते हटवणे होत नाही. कायदेशीररीत्या ठेवावी लागणारी माहिती, कारण आणि कालावधी कळवा. विनंती पूर्ण झाल्यावर पडताळून उत्तर द्या.
+- Server वर `TELEMETRY_RETENTION_DAYS` नसल्यास sensor history आपोआप हटत नाही. प्रत्यक्ष सेटिंग, logs, backups, ग्राहक करार आणि हटवण्याची कार्यपद्धती कंपनीने public करण्याआधी पडताळावी. [Google User Data](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en)
+
+### App content → Data safety · 1.0.1 चा मसुदा
+
+**Does your app collect or share any of the required user data types? → Yes.** ही उत्तरे Android app साठी आहेत. वेब feedback form मध्ये आलेली माहिती फोनवर पाहणे आणि फोनवरून नवीन माहिती पाठवणे यात फरक आहे. Google Play वर एकाच package च्या सर्व वितरित आवृत्त्यांची तपासणी करून उत्तरे अंतिम करा.
+
+| Play मधील data type | Collected | Required किंवा Optional | उपयोग |
+| --- | --- | --- | --- |
+| Personal info → User IDs | Yes | Required | Account management, App functionality. Assigned username, account व session. |
+| Personal info → Phone number | Yes | Required जर कोणत्याही manager ला त्याचाच नंबर वापरणे अनिवार्य असेल | Account management, App functionality. सर्वांना स्वतंत्र username चा पर्याय असेल तरच Optional. |
+| Device or other IDs | Yes | Required असा प्राथमिक अंदाज, SDK सुरू होताना प्रत्यक्ष तपासा | App functionality, Analytics. Firebase installation ID आणि ML Kit चे installation IDs. Device notifications बंद असतानाही SDK तपासा. |
+| App info and performance → Diagnostics | Yes | ML Kit फक्त ऐच्छिक scan मधूनच सुरू होत असल्यास Optional | Analytics. Scanner performance, model, OS, version आणि errors. |
+| App activity → App interactions | Yes | सर्व API logs आणि SDK events तपासून ठरवा | App functionality, Analytics. फीचर विनंत्या आणि scanner events. |
+| App activity → In-app search history | Yes | Optional | App functionality. Feedback search शब्द server वर जातात. |
+| App activity → Other user-generated content | Yes | Optional | App functionality. Machine ID, decoded QR आणि वापरकर्त्याने दिलेले setup तपशील. |
+| App activity → Other actions | Yes | Optional | App functionality. Machine assignment कोणत्या manager ने केले याची नोंद. |
+
+- **Processed ephemerally** साठी साठवलेल्या account, machine, SDK identifier आणि वापराच्या नोंदींना No. Search query आणि QR मजकूर proxy, logs किंवा backups मध्ये राहत नाही व केवळ request पुरताच memory मध्ये वापरला जातो याची खात्री झाली तरच संबंधित प्रकाराला Yes. Wi-Fi नाव साठते. Password मशीनला सेटअपसाठी पुढे जातो. कोणतेही खरे credentials नमुन्यात टाकू नका.
+- **Shared** साठी hosting, Firebase, ML Kit आणि ग्राहक संस्थेशी होणारे डेटा हस्तांतरण तपासा. Google च्या service-provider किंवा वापरकर्त्याने अपेक्षितपणे सुरू केलेल्या transfer च्या अपवादांत प्रत्येक प्रवाह बसत असल्यासच No. अन्यथा संबंधित प्रकारास Shared व खरा उपयोग निवडा. जाहिरात SDK किंवा marketing flow आढळलेला नाही.
+- **Encrypted in transit** साठी release app मध्ये HTTPS व secure WebSocket वापरले आहेत. अधिकृत release वर सर्व SDK चे outbound traffic आणि Wi-Fi provisioning चा server ते मशीन मार्ग तपासा. MQTT च्या प्रत्यक्ष TLS सेटिंगची खात्री झालेली नाही. सगळा डेटा सुरक्षित जातो याची खात्री होईपर्यंत Yes प्रमाणित करू नका.
+- Camera व gallery फक्त QR वाचण्यासाठी ऐच्छिक आहेत. फोनवर निवडलेला fallback logo, मूळ QR फोटो व locally generated PDF app स्वतः server ला upload करत नाही. Decoded text मात्र जातो. Location, contacts किंवा photos फक्त permission दिसली म्हणून निवडू नका. IP वरून location काढत असल्यास, signed build मध्ये नवीन SDK असल्यास किंवा नवीन upload सुरू केल्यास पुन्हा तपासा.
+- **Account creation** साठी app मध्ये self-signup उपलब्ध नाही. Admin आधीच manager account देतो. Console विचारल्यास बाहेर तयार झालेल्या account ने login करता येतो हे सांगा. डेटा हटवण्याची सुविधा आणि app मध्ये account तयार करता येते का हे स्वतंत्र प्रश्न आहेत.
+- पुराव्यासाठी mobile मधील `ro_session.dart`, `scan.dart`, `machine_qr.dart`, `report_logo.dart`, `outlet_tools.dart`, `outlet_push.dart`, Android manifest आणि backend मधील `machineController.js`, `server.js` व `services/outletPush.js` तपासा. [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) · [Firebase](https://firebase.google.com/docs/android/play-data-disclosure) · [ML Kit](https://developers.google.com/ml-kit/android-data-disclosure)
+
+### App content → App access · फक्त खाजगी विभाग
+
+**All or some functionality is restricted** निवडा. या स्थानिक चाचणीतील खाते तात्पुरते आहे. प्रत्यक्ष reviewer साठी मंजूर server वर वेगळी Training Outlet व्यवस्था आधी तयार करा. साधारण customer चा account वापरू नका. खालील मजकुरात `<ID>` ऐवजी त्या server वरील training prefix च्या शेवटी `002` जोडून पूर्ण ID टाका. Login प्रत्यक्ष तपासल्याशिवाय हे submit करू नका.
+
+- Instructions name — Happy Washroom outlet manager
+- Username — `hw_play_review` (खाते तयार व पडताळल्यानंतरच)
+- Password — कंपनीच्या password manager मधून फक्त Console च्या password field मध्ये भरा.
+- Additional instructions साठी इंग्रजी मजकूर
+
+> Sign in with the supplied username and password. No OTP or hardware is needed. The training outlet contains sample data. Open Machines and select the existing machine for sensor readings. Open More > Analytics and use the PDF icon to save a report. For Scan, enter <ID> in Machine ID, tap Verify machine, leave Wi-Fi blank and tap Confirm assignment. For another test, increase the last three digits by one. Each ID can be assigned once.
+
+एकावेळी एकच session राहतो. Google review दरम्यान टीमने हे खाते वापरू नये. OTP, IP किंवा देशाचे बंधन नसलेले login बाहेरून दोनदा तपासा. Screenshots किंवा public listing मध्ये credentials वापरू नका. [Google reviewer access](https://support.google.com/googleplay/android-developer/answer/15748846?hl=en)
+
+### बाकीचे App content आणि चाचणी
+
+- **Ads** सध्या जाहिराती नाहीत. **Target audience** कामासाठी नियुक्त प्रौढ manager हेच ग्राहक असल्यास 18+ निवडा. **Content rating** मध्ये business utility, feedback, नेटवर्क व परवानग्यांबद्दल प्रश्नांची प्रत्यक्ष सुविधांप्रमाणे उत्तरे द्या. Rating स्वतः ठरवू नका. [App content](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en)
+- अंतर्गत चाचणीत नवीन install, PhonePe आवृत्तीवरील update, login, offline → network परत आल्यावर refresh, sensor readings, visits, feedback, Reports PDF व दोन्ही logos, camera नाकारल्यावर manual ID, notifications बंद/चालू आणि sign out तपासा. चुकीच्या outlet चा डेटा दिसू नये.
+- Production FCM अजून बंद असल्याची शेवटची नोंद आहे. Scheduled checks चालू शकतात पण तात्काळ lock-screen delivery ची हमी देऊ नका. कोणतीही चाचणी ग्राहकाच्या खऱ्या मशीनवर करू नका.
+
+## मागील नोंदी
+
 १० डिसेंबर २०२६ · कंपनीच्या **Organization** खात्यातून सार्वजनिक Play listing करायची आणि अ‍ॅपमध्ये फक्त नियुक्त RO Managers ना login द्यायचं, असं या मार्गदर्शकात गृहित धरलं आहे.
 
 ## १४ डिसेंबर २०२६ · Live backend
@@ -77,7 +180,7 @@ Android Studio मधून Run केल्यावर Happy Washroom कं�
 
 - [x] कायमचा **package ID** मंजूर झाला आणि release manifest मध्ये पडताळला. अंतिम AAB मध्येही `com.aaryainnovtech.happywashroom` तपासा.
 - [ ] IT-मंजूर मशीनवर Flutter release compilation चालवा. Developer ने upload key तयार किंवा अधिकृत key वापरून तिचा सुरक्षित backup ठेवावा. Production HTTPS URL आणि privacy-policy URL बिल्डला द्यावेत.
-- [ ] Flutter tests, release build आणि signing तपासा. Developer कडून **signed .aab**, package ID, version name आणि version code घ्या. सध्याची project version `1.0.0+1` आहे. पुढच्या upload ला version code वाढवावा. [या प्रोजेक्टच्या build सूचना](README.md)
+- [ ] Flutter tests, release build आणि signing तपासा. **signed .aab**, package ID, version name आणि version code तपासा. २२ डिसेंबरची आवृत्ती `1.0.1+2` आहे. पुढच्या नवीन upload ला version code वाढवावा. [या प्रोजेक्टच्या build सूचना](README.md)
 
 ### ५. Console मध्ये अ‍ॅप आणि listing तयार कर · तू व developer · ४५–९० मिनिटे
 

@@ -14,6 +14,8 @@ migrate_working_dir/
 
 # IntelliJ related
 *.iml
+google-services.json
+*firebase-adminsdk*.json
 *.ipr
 *.iws
 .idea/

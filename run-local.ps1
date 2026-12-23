@@ -30,7 +30,7 @@ try {
     } finally { $client.Dispose() }
     adb -s $DeviceId reverse tcp:5000 tcp:5000
     if ($LASTEXITCODE -ne 0) { throw "USB or wireless port forwarding failed on $DeviceId." }
-    flutter run -d $DeviceId --debug --dart-define=RO_API_BASE=http://127.0.0.1:5000/api/v1/
+    flutter run -d $DeviceId --debug --dart-define=RO_API_BASE=http://127.0.0.1:5000/api/v1/ --dart-define=RO_PRIVACY_URL=https://aaryainnovtech.com/p2t/privacy-policy
     if ($LASTEXITCODE -ne 0) { throw "Flutter failed to run on $DeviceId." }
 } finally {
     Pop-Location
